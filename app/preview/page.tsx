@@ -8,16 +8,17 @@ import { usePickingListStore } from "@/lib/store";
 
 export default function PreviewPage() {
   const rows = usePickingListStore((s) => s.rows);
+  const hasHydrated = usePickingListStore((s) => s.hasHydrated);
   const router = useRouter();
 
   useEffect(() => {
-    // Redirect to home if no data
-    if (rows.length === 0) {
+    // Redirect to home only after sessionStorage hydration completes and rows are still empty
+    if (hasHydrated && rows.length === 0) {
       router.replace("/");
     }
-  }, [rows, router]);
+  }, [hasHydrated, rows, router]);
 
-  if (rows.length === 0) {
+  if (!hasHydrated || rows.length === 0) {
     return null;
   }
 

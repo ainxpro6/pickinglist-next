@@ -144,8 +144,8 @@ def clean_data(df_raw):
             sku_cleaned = sku_cleaned.replace("\n", "").strip()
             # Remove leading bullet points or symbols
             sku_cleaned = re.sub(r"^[^\w\s]\s*", "", sku_cleaned)
-            # Remove stray commas and periods
-            sku_cleaned = sku_cleaned.replace(",", "").replace(".", "").strip()
+            # Remove stray leading/trailing commas and periods
+            sku_cleaned = sku_cleaned.strip("., ")
 
             qty_clean = int(qty_match.group(0))
 
@@ -153,6 +153,7 @@ def clean_data(df_raw):
             current["Qty"] = qty_clean
 
             final_nama = " ".join(current["Nama Produk"].split())
+            # Intentionally truncated to 90 chars for compact printable picking list layout
             current["Nama Produk"] = final_nama[:90]
 
             if current["SKU"]:

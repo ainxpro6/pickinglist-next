@@ -1,7 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async rewrites() {
+    if (process.env.VERCEL) {
+      return [];
+    }
+    return [
+      {
+        source: "/api/process",
+        destination: "/api/local-process",
+      },
+    ];
+  },
 };
 
 export default nextConfig;

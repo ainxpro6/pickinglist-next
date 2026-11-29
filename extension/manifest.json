@@ -8,10 +8,6 @@
     "storage",
     "notifications"
   ],
-  "host_permissions": [
-    "https://desty-upload-indonesia*",
-    "https://*.aliyuncs.com/*"
-  ],
   "background": {
     "service_worker": "background.js"
   },

@@ -2,15 +2,47 @@
 
 import { useRef, useState, useCallback } from "react";
 
+const ALLOWED_EXTENSIONS = new Set(["pdf", "xlsx", "xls"]);
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+
 interface DropZoneProps {
   onFileSelect: (file: File) => void;
+  onValidationError?: (message: string) => void;
   selectedFile: File | null;
   onClearFile: () => void;
 }
 
-export default function DropZone({ onFileSelect, selectedFile, onClearFile }: DropZoneProps) {
+export default function DropZone({
+  onFileSelect,
+  onValidationError,
+  selectedFile,
+  onClearFile,
+}: DropZoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const validateAndSelect = useCallback(
+    (file: File) => {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+      if (!ALLOWED_EXTENSIONS.has(ext)) {
+        if (inputRef.current) inputRef.current.value = "";
+        onValidationError?.("Format file tidak didukung. Gunakan .pdf, .xlsx, atau .xls.");
+        return;
+      }
+      if (file.size === 0) {
+        if (inputRef.current) inputRef.current.value = "";
+        onValidationError?.("File yang dipilih kosong.");
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        if (inputRef.current) inputRef.current.value = "";
+        onValidationError?.("Ukuran file melebihi batas maksimal 10MB.");
+        return;
+      }
+      onFileSelect(file);
+    },
+    [onFileSelect, onValidationError]
+  );
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -27,20 +59,20 @@ export default function DropZone({ onFileSelect, selectedFile, onClearFile }: Dr
       setIsDragOver(false);
       const file = e.dataTransfer.files[0];
       if (file) {
-        onFileSelect(file);
+        validateAndSelect(file);
       }
     },
-    [onFileSelect]
+    [validateAndSelect]
   );
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
-        onFileSelect(file);
+        validateAndSelect(file);
       }
     },
-    [onFileSelect]
+    [validateAndSelect]
   );
 
   const handleClick = () => {
@@ -48,7 +80,7 @@ export default function DropZone({ onFileSelect, selectedFile, onClearFile }: Dr
   };
 
   const getFileIcon = (filename: string) => {
-    if (filename.endsWith(".pdf")) {
+    if (filename.toLowerCase().endsWith(".pdf")) {
       return (
         <svg className="file-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -114,6 +146,7 @@ export default function DropZone({ onFileSelect, selectedFile, onClearFile }: Dr
           {getFileIcon(selectedFile.name)}
           <span className="file-name">{selectedFile.name}</span>
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onClearFile();

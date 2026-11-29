@@ -10,11 +10,13 @@ interface ControlBarProps {
 
 export default function ControlBar({ title = "Hasil Preview" }: ControlBarProps) {
   const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const rows = usePickingListStore((s) => s.rows);
 
   const handleDownloadPDF = async () => {
     if (isExporting || rows.length === 0) return;
     setIsExporting(true);
+    setExportError("");
 
     try {
       // Dynamically import jsPDF + autotable to prevent SSR issues
@@ -89,20 +91,22 @@ export default function ControlBar({ title = "Hasil Preview" }: ControlBarProps)
       doc.save("picking_list.pdf");
     } catch (err) {
       console.error("PDF export failed:", err);
+      setExportError("Gagal membuat file PDF. Silakan gunakan tombol Cetak.");
     } finally {
       setIsExporting(false);
     }
   };
 
   return (
-    <div className="glass-bar no-print" style={{
-      maxWidth: "210mm",
-      margin: "0 auto 25px auto",
-      padding: "15px 25px",
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-    }}>
+    <div style={{ maxWidth: "210mm", margin: "0 auto 25px auto" }} className="no-print">
+      <div className="glass-bar" style={{
+        padding: "15px 25px",
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "0.75rem",
+        justifyContent: "space-between",
+        alignItems: "center",
+      }}>
       <div style={{
         fontSize: "1.1rem",
         fontWeight: 600,
@@ -121,7 +125,7 @@ export default function ControlBar({ title = "Hasil Preview" }: ControlBarProps)
         {title}
       </div>
 
-      <div style={{ display: "flex", gap: "0.5rem" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
         <Link href="/" className="btn-secondary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="19" y1="12" x2="5" y2="12" />
@@ -196,6 +200,12 @@ export default function ControlBar({ title = "Hasil Preview" }: ControlBarProps)
           )}
         </button>
       </div>
+    </div>
+      {exportError && (
+        <div className="alert alert-danger" style={{ marginTop: "0.75rem" }}>
+          {exportError}
+        </div>
+      )}
     </div>
   );
 }

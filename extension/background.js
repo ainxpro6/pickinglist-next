@@ -1,40 +1,48 @@
+const DEFAULT_TARGET_URL = "https://pickinglist-next.vercel.app";
+
+function isValidDestyPdfUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    const isDestyHost =
+      parsed.hostname.startsWith("desty-upload-indonesia") ||
+      parsed.hostname.endsWith(".aliyuncs.com");
+    const isPdf = parsed.pathname.toLowerCase().endsWith(".pdf") || rawUrl.toLowerCase().includes(".pdf");
+    return isDestyHost && isPdf;
+  } catch {
+    return false;
+  }
+}
+
 // Listen for the extension icon click
 chrome.action.onClicked.addListener((tab) => {
   if (!tab.url) return;
 
   const url = tab.url.trim();
 
-  // Validate: URL starts with "https://desty-upload-indonesia" and contains/ends with ".pdf"
-  const isDesty = url.startsWith("https://desty-upload-indonesia");
-  const isPdf = url.toLowerCase().includes(".pdf");
+  if (isValidDestyPdfUrl(url)) {
+    chrome.storage.sync.get({ targetUrl: DEFAULT_TARGET_URL }, (items) => {
+      let targetAppUrl = (items.targetUrl || DEFAULT_TARGET_URL).trim();
 
-  if (isDesty && isPdf) {
-    // Retrieve the target app URL from storage (defaults to localhost)
-    chrome.storage.sync.get({ targetUrl: "https://pickinglist-next.vercel.app/" }, (items) => {
-      let targetAppUrl = items.targetUrl.trim();
-      
-      // Ensure target URL doesn't end with a trailing slash
       if (targetAppUrl.endsWith("/")) {
         targetAppUrl = targetAppUrl.slice(0, -1);
       }
 
       const redirectUrl = `${targetAppUrl}/?pdf_url=${encodeURIComponent(url)}`;
 
-      // Create new tab immediately to the right of the current active tab
       chrome.tabs.create({
         url: redirectUrl,
         index: tab.index + 1,
-        active: true
+        active: true,
       });
     });
   } else {
-    // Show a desktop notification if clicked on a non-matching page
     chrome.notifications.create({
       type: "basic",
       iconUrl: "icon.png",
       title: "Picking List App",
-      message: "Halaman ini bukan PDF Desty Omni yang valid! Pastikan link diawali dengan 'https://desty-upload-indonesia' dan diakhiri dengan '.pdf'.",
-      priority: 2
+      message: "Halaman ini bukan PDF Desty Omni yang valid! Buka file PDF Desty lalu klik ikon lagi.",
+      priority: 2,
     });
   }
 });

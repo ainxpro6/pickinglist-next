@@ -5,7 +5,7 @@ const toast = document.getElementById("toast");
 
 // Load saved settings when options page opens
 document.addEventListener("DOMContentLoaded", () => {
-  chrome.storage.sync.get({ targetUrl: "http://localhost:3000" }, (items) => {
+  chrome.storage.sync.get({ targetUrl: "https://pickinglist-next.vercel.app" }, (items) => {
     targetUrlInput.value = items.targetUrl;
   });
 });
@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
 form.addEventListener("submit", (e) => {
   e.preventDefault();
 
-  let targetUrl = targetUrlInput.value.trim();
+  const targetUrl = targetUrlInput.value.trim();
 
   // Validate URL format
   try {
@@ -23,7 +23,7 @@ form.addEventListener("submit", (e) => {
       alert("Format URL tidak valid! Harus diawali dengan http:// atau https://");
       return;
     }
-  } catch (err) {
+  } catch {
     alert("Format URL tidak valid! Pastikan formatnya benar.");
     return;
   }

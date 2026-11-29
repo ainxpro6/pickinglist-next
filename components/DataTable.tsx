@@ -12,7 +12,7 @@ export default function DataTable({ rows }: DataTableProps) {
           <th style={{ width: "50%" }}>Nama Produk</th>
           <th style={{ width: "20%" }}>Varian</th>
           <th style={{ width: "20%" }}>SKU</th>
-          <th style={{ width: "8%" }}>Qty</th>
+          <th style={{ width: "10%" }}>Qty</th>
         </tr>
       </thead>
       <tbody>
